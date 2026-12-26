@@ -122,6 +122,107 @@ function SnowCap({ position, scale = [1, 1, 1], rotation = [0, 0, 0], opacity = 
   );
 }
 
+function Gift({ position, size = [0.28, 0.22, 0.28], color = CHRISTMAS_ACCENTS.red, ribbon = '#f2d27a', rotation = [0, 0, 0] }) {
+  return (
+    <group position={position} rotation={rotation}>
+      <mesh position={[0, size[1] / 2, 0]} castShadow receiveShadow>
+        <boxGeometry args={size} />
+        <meshStandardMaterial color={color} roughness={0.55} metalness={0.12} />
+      </mesh>
+      <mesh position={[0, size[1] / 2, 0]}>
+        <boxGeometry args={[size[0] * 1.02, size[1] * 1.02, size[2] * 0.18]} />
+        <meshStandardMaterial color={ribbon} roughness={0.4} metalness={0.25} emissive={ribbon} emissiveIntensity={0.08} />
+      </mesh>
+      <mesh position={[0, size[1] / 2, 0]}>
+        <boxGeometry args={[size[0] * 0.18, size[1] * 1.02, size[2] * 1.02]} />
+        <meshStandardMaterial color={ribbon} roughness={0.4} metalness={0.25} emissive={ribbon} emissiveIntensity={0.08} />
+      </mesh>
+      <mesh position={[0, size[1] + 0.03, 0]} rotation={[Math.PI / 2, 0, 0]}>
+        <torusGeometry args={[0.055, 0.016, 10, 18]} />
+        <meshStandardMaterial color={ribbon} roughness={0.35} metalness={0.3} />
+      </mesh>
+      <mesh position={[0.05, size[1] + 0.03, 0]} rotation={[Math.PI / 2, 0, 0.55]}>
+        <torusGeometry args={[0.045, 0.014, 10, 18]} />
+        <meshStandardMaterial color={ribbon} roughness={0.35} metalness={0.3} />
+      </mesh>
+    </group>
+  );
+}
+
+function ChristmasTree({ position = [0, FLOOR_Y, 0], rotation = [0, 0, 0], scale = 1 }) {
+  const baubles = useMemo(() => {
+    const colors = [CHRISTMAS_ACCENTS.red, CHRISTMAS_ACCENTS.gold, '#7fd8ff', '#ff9ad1', '#b7ff8a'];
+    const points = [
+      [0.62, 0.95, 0.2], [-0.55, 1.05, -0.28], [0.2, 1.35, 0.58], [-0.3, 1.5, -0.45],
+      [0.48, 1.85, -0.15], [-0.42, 1.95, 0.25], [0.15, 2.25, 0.35], [-0.18, 2.4, -0.28],
+      [0.28, 2.75, 0.08], [-0.12, 2.95, 0.18], [0.05, 3.2, -0.05],
+    ];
+    return points.map((p, i) => ({ position: [p[0] * scale, p[1] * scale, p[2] * scale], color: colors[i % colors.length] }));
+  }, [scale]);
+
+  return (
+    <group position={position} rotation={rotation}>
+      <RigidBody type="fixed" colliders={false}>
+        <CuboidCollider args={[0.28 * scale, 1.55 * scale, 0.28 * scale]} position={[0, 1.55 * scale, 0]} />
+      </RigidBody>
+
+      <mesh position={[0, 0.03, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+        <circleGeometry args={[1.05 * scale, 30]} />
+        <meshStandardMaterial color={CHRISTMAS_ACCENTS.snow} transparent opacity={0.42} roughness={1} metalness={0} depthWrite={false} />
+      </mesh>
+
+      <mesh position={[0, 0.32 * scale, 0]} castShadow receiveShadow>
+        <cylinderGeometry args={[0.2 * scale, 0.28 * scale, 0.64 * scale, 16]} />
+        <meshStandardMaterial color="#6a4528" roughness={0.95} metalness={0.02} />
+      </mesh>
+
+      {[
+        { y: 0.95, r: 1.0, h: 1.1 },
+        { y: 1.55, r: 0.82, h: 0.95 },
+        { y: 2.1, r: 0.64, h: 0.82 },
+        { y: 2.6, r: 0.46, h: 0.7 },
+        { y: 3.02, r: 0.3, h: 0.58 },
+      ].map((layer, index) => (
+        <mesh key={index} position={[0, layer.y * scale, 0]} castShadow receiveShadow>
+          <coneGeometry args={[layer.r * scale, layer.h * scale, 20]} />
+          <meshStandardMaterial
+            color={index % 2 === 0 ? '#1f7a45' : '#2a9658'}
+            roughness={0.9}
+            metalness={0.03}
+            emissive="#103f24"
+            emissiveIntensity={0.08}
+          />
+        </mesh>
+      ))}
+
+      {[1.15, 1.75, 2.3, 2.8].map((y, i) => (
+        <mesh key={`garland-${i}`} position={[0, y * scale, 0]} rotation={[Math.PI / 2, 0, 0]}>
+          <torusGeometry args={[(0.72 - i * 0.14) * scale, 0.025 * scale, 10, 40]} />
+          <meshStandardMaterial color={CHRISTMAS_ACCENTS.gold} emissive={CHRISTMAS_ACCENTS.gold} emissiveIntensity={0.35} roughness={0.35} metalness={0.5} />
+        </mesh>
+      ))}
+
+      {baubles.map((b, i) => (
+        <mesh key={`bauble-${i}`} position={b.position}>
+          <sphereGeometry args={[0.055 * scale, 14, 14]} />
+          <meshStandardMaterial color={b.color} emissive={b.color} emissiveIntensity={0.55} roughness={0.25} metalness={0.45} />
+        </mesh>
+      ))}
+
+      <mesh position={[0, 3.45 * scale, 0]} rotation={[0, 0, Math.PI / 4]}>
+        <octahedronGeometry args={[0.16 * scale, 0]} />
+        <meshStandardMaterial color="#ffe38a" emissive="#ffd86a" emissiveIntensity={1.2} roughness={0.2} metalness={0.5} />
+      </mesh>
+      <mesh position={[0, 3.45 * scale, 0]} rotation={[Math.PI / 4, Math.PI / 4, 0]}>
+        <octahedronGeometry args={[0.12 * scale, 0]} />
+        <meshStandardMaterial color="#fff2b8" emissive="#ffd86a" emissiveIntensity={1.0} roughness={0.2} metalness={0.5} />
+      </mesh>
+      <pointLight position={[0, 3.35 * scale, 0]} intensity={2.2} distance={5} decay={2} color="#ffe7a3" />
+      <pointLight position={[0.4 * scale, 1.2 * scale, 0.6 * scale]} intensity={1.2} distance={4} decay={2} color="#ffb4b4" />
+    </group>
+  );
+}
+
 function Snowman({ position = [0, FLOOR_Y, 0], rotation = [0, 0, 0] }) {
   return (
     <group position={position} rotation={rotation}>
@@ -320,6 +421,13 @@ export default function ChristmasDecor({ enabled = false }) {
       </mesh>
 
       <Snowman position={[5.1, FLOOR_Y, 1.8]} rotation={[0, Math.PI / 2, 0]} />
+
+      <ChristmasTree position={[4.9, FLOOR_Y, -2.5]} rotation={[0, 0.35, 0]} scale={0.95} />
+      <Gift position={[4.25, FLOOR_Y, -1.95]} size={[0.32, 0.24, 0.28]} color="#d94a4a" ribbon="#f2d27a" rotation={[0, 0.4, 0]} />
+      <Gift position={[5.35, FLOOR_Y, -1.9]} size={[0.26, 0.2, 0.26]} color="#3f8f5b" ribbon="#f4f4f4" rotation={[0, -0.3, 0]} />
+      <Gift position={[4.8, FLOOR_Y, -1.6]} size={[0.22, 0.16, 0.22]} color="#4f7fd8" ribbon="#ffd36a" rotation={[0, 0.15, 0]} />
+      <Gift position={[5.55, FLOOR_Y, -2.65]} size={[0.3, 0.18, 0.24]} color="#c96aa8" ribbon="#f2e8cf" rotation={[0, -0.8, 0]} />
+      <Gift position={[4.1, FLOOR_Y, -2.75]} size={[0.24, 0.14, 0.2]} color="#2f9e8f" ribbon="#ffd0d0" rotation={[0, 0.7, 0]} />
 
       <mesh position={[0, 4.24, 0]}>
         <tubeGeometry args={[garland, 220, 0.035, 8, true]} />
