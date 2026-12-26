@@ -1,6 +1,7 @@
-import { useMemo, useState } from 'react';
+﻿import { useMemo, useState } from 'react';
 import { useUIStore } from '../store/useUIStore';
 import { audioEngine } from '../audio/AudioEngine';
+import { isChristmasSeason } from '../utils/seasonal';
 
 const CONTROLS = [
   ['W A S D', 'Move'],
@@ -34,6 +35,7 @@ export default function WelcomeScreen() {
   const enterLibrary = useUIStore((state) => state.enterLibrary);
   const [leaving, setLeaving] = useState(false);
   const stars = useMemo(() => makeStars(84), []);
+  const christmas = useMemo(() => isChristmasSeason(), []);
 
   const handleEnter = () => {
     if (leaving) return;
@@ -43,7 +45,7 @@ export default function WelcomeScreen() {
   };
 
   return (
-    <div className={`welcome${leaving ? ' welcome--leaving' : ''}`}>
+    <div className={`welcome${leaving ? ' welcome--leaving' : ''}${christmas ? ' welcome--christmas' : ''}`}>
       <div className="welcome__stars" aria-hidden="true">
         {stars.map((star) => (
           <span
@@ -62,6 +64,7 @@ export default function WelcomeScreen() {
       </div>
 
       <div className="welcome__grid" aria-hidden="true" />
+      {christmas && <div className="welcome__snow" aria-hidden="true" />}
 
       <header className="welcome__topbar">
         <div className="welcome__brand">
@@ -70,7 +73,7 @@ export default function WelcomeScreen() {
         </div>
         <div className="welcome__status">
           <i />
-          APPLIED AI · GENERATIVE AI
+          {christmas ? 'WINTER EDITION · SEASONAL MODE' : 'APPLIED AI · GENERATIVE AI'}
         </div>
       </header>
 
@@ -78,7 +81,7 @@ export default function WelcomeScreen() {
         <section className="welcome__content">
           <p className="eyebrow">
             <span />
-            An interactive 3D portfolio
+            {christmas ? 'A festive interactive 3D portfolio' : 'An interactive 3D portfolio'}
           </p>
 
           <h1 className="welcome__title">
@@ -87,10 +90,17 @@ export default function WelcomeScreen() {
           </h1>
 
           <p className="welcome__intro">
-            Explore a first-person portfolio of applied AI and machine learning work. Inspect
-            LLM-powered search, recommendation systems and computer vision projects, then climb to
-            the experience gallery for credentials, toolkit and contact details.
+            {christmas
+              ? 'Explore a winter-lit first-person portfolio of applied AI and machine learning work. Snow has just started to settle inside the library as you inspect projects, experience and contact details.'
+              : 'Explore a first-person portfolio of applied AI and machine learning work. Inspect LLM-powered search, recommendation systems and computer vision projects, then climb to the experience gallery for credentials, toolkit and contact details.'}
           </p>
+
+          {christmas && (
+            <p className="welcome__seasonal-note" aria-label="Seasonal message">
+              <span className="welcome__seasonal-dot" aria-hidden="true" />
+              Christmas mode is active from 25 Dec to 1 Jan.
+            </p>
+          )}
 
           <div className="welcome__controls" aria-label="Controls">
             {CONTROLS.map(([key, label]) => (
@@ -129,7 +139,7 @@ export default function WelcomeScreen() {
 
       <footer className="welcome__footer">
         <span>ARSHIA SWAIN · AI/ML PORTFOLIO</span>
-        <span>INTERACTIVE RESUME / NO. 01</span>
+        <span>{christmas ? 'WINTER EDITION / NO. 01' : 'INTERACTIVE RESUME / NO. 01'}</span>
       </footer>
 
       {leaving && <div className="welcome__flash" aria-hidden="true" />}

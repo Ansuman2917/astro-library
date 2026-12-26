@@ -2319,3 +2319,61 @@
     top: 18px;
   }
 }
+
+.welcome__snow {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    radial-gradient(2px 2px at 20px 30px, rgba(255,255,255,0.75) 40%, transparent 41%),
+    radial-gradient(2px 2px at 80px 120px, rgba(255,255,255,0.6) 40%, transparent 41%),
+    radial-gradient(1.5px 1.5px at 150px 70px, rgba(255,255,255,0.7) 40%, transparent 41%),
+    radial-gradient(2px 2px at 220px 160px, rgba(255,255,255,0.55) 40%, transparent 41%);
+  background-size: 260px 260px;
+  opacity: 0.45;
+  animation: welcomeSnowFall 18s linear infinite;
+}
+
+.welcome__seasonal-note {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7rem;
+  margin: -0.2rem 0 1.4rem;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #d7efe0;
+}
+
+.welcome__seasonal-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #f06b6b;
+  box-shadow: 0 0 12px rgba(240, 107, 107, 0.9);
+}
+
+.welcome--christmas .welcome__title-accent {
+  background-image: linear-gradient(100deg, #8ef0b0 0%, #f3fbff 35%, #ff9a9a 68%, #f2c46d 100%);
+  filter: drop-shadow(0 0 26px rgba(239, 110, 110, 0.18));
+}
+
+.welcome--christmas .welcome__status i {
+  background: #8ef0b0;
+  box-shadow: 0 0 10px rgba(142, 240, 176, 0.85);
+}
+
+.welcome--christmas .welcome__brand-mark::after {
+  background: #ff8d8d;
+  box-shadow: 0 0 10px rgba(255, 141, 141, 0.8);
+}
+
+@keyframes welcomeSnowFall {
+  from {
+    background-position: 0 0, 0 0, 0 0, 0 0;
+  }
+  to {
+    background-position: 40px 260px, -30px 220px, 20px 180px, -20px 300px;
+  }
+}

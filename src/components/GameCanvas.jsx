@@ -1,4 +1,4 @@
-import { Suspense } from 'react';
+﻿import { Suspense, useMemo } from 'react';
 import { Canvas } from '@react-three/fiber';
 import * as THREE from 'three';
 import PhysicsWorld from './PhysicsWorld';
@@ -9,9 +9,14 @@ import ReadingAreas from './ReadingAreas';
 import CollisionDebug from './CollisionDebug';
 import InteractiveSpots from './InteractiveSpots';
 import InteractionSystem from './InteractionSystem';
+import ChristmasSnow from './ChristmasSnow';
+import ChristmasDecor from './ChristmasDecor';
 import { EYE_OFFSET, SPAWN } from '../data/world';
+import { isChristmasSeason } from '../utils/seasonal';
 
 export default function GameCanvas() {
+  const christmas = useMemo(() => isChristmasSeason(), []);
+
   return (
     <div className="canvas-shell">
       <Canvas
@@ -35,13 +40,15 @@ export default function GameCanvas() {
         }}
       >
         <Suspense fallback={null}>
-          <SceneAtmosphere />
+          <SceneAtmosphere christmas={christmas} />
           <PhysicsWorld>
             <LibraryEnvironment />
             <ReadingAreas />
+            <ChristmasDecor enabled={christmas} />
             <PlayerController />
             <CollisionDebug />
           </PhysicsWorld>
+          <ChristmasSnow enabled={christmas} />
           <InteractiveSpots />
           <InteractionSystem />
         </Suspense>
