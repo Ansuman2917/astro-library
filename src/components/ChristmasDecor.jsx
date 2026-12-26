@@ -1,6 +1,8 @@
 ﻿import { useMemo } from 'react';
 import * as THREE from 'three';
+import { CuboidCollider, RigidBody } from '@react-three/rapier';
 import { CHRISTMAS_ACCENTS } from '../utils/seasonal';
+import { FLOOR_Y } from '../data/world';
 
 const SHELF_PATCHES = [
   [-7.9, 1.04, 4.15],
@@ -31,6 +33,17 @@ const FLOOR_PATCHES = [
   [-5.4, 0.2, 3.1],
 ];
 
+const FLOOR_BLANKETS = [
+  { position: [5.8, FLOOR_Y + 0.012, 4.2], scale: [1.35, 0.9, 1], rotation: 0.2, opacity: 0.34 },
+  { position: [6.6, FLOOR_Y + 0.012, -2.4], scale: [1.2, 0.75, 1], rotation: 1.1, opacity: 0.32 },
+  { position: [3.4, FLOOR_Y + 0.012, -6.0], scale: [1.45, 0.85, 1], rotation: 2.1, opacity: 0.3 },
+  { position: [-1.8, FLOOR_Y + 0.012, -6.5], scale: [1.25, 0.8, 1], rotation: 2.8, opacity: 0.32 },
+  { position: [-5.8, FLOOR_Y + 0.012, -2.8], scale: [1.3, 0.85, 1], rotation: 0.6, opacity: 0.3 },
+  { position: [-6.2, FLOOR_Y + 0.012, 2.6], scale: [1.15, 0.8, 1], rotation: 1.8, opacity: 0.33 },
+  { position: [-3.2, FLOOR_Y + 0.012, 5.8], scale: [1.4, 0.9, 1], rotation: 0.9, opacity: 0.3 },
+  { position: [1.6, FLOOR_Y + 0.012, 6.8], scale: [1.1, 0.72, 1], rotation: 0.3, opacity: 0.28 },
+];
+
 const STAIR_PATCHES = [
   [-1.05, 0.45, 4.0],
   [-1.55, 0.78, 3.9],
@@ -42,6 +55,36 @@ const STAIR_PATCHES = [
   [-4.75, 3.12, 4.72],
   [-5.18, 3.52, 5.1],
   [-5.55, 3.88, 5.55],
+];
+
+const RAIL_SNOW = [
+  // Mezzanine inner railing/edge snow (top of mezzanine level)
+  { position: [-6.85, 4.23, 1.3], scale: [0.55, 0.14, 0.18], rotation: [0, 0.15, 0] },
+  { position: [-6.2, 4.23, 3.4], scale: [0.62, 0.14, 0.18], rotation: [0, 0.55, 0] },
+  { position: [-4.7, 4.23, 5.1], scale: [0.6, 0.14, 0.18], rotation: [0, 0.9, 0] },
+  { position: [-2.4, 4.23, 6.5], scale: [0.58, 0.14, 0.18], rotation: [0, 1.3, 0] },
+  { position: [0.2, 4.23, 7.0], scale: [0.64, 0.14, 0.18], rotation: [0, 1.62, 0] },
+  { position: [2.8, 4.23, 6.4], scale: [0.58, 0.14, 0.18], rotation: [0, 2.0, 0] },
+  { position: [5.0, 4.23, 4.9], scale: [0.6, 0.14, 0.18], rotation: [0, 2.35, 0] },
+  { position: [6.4, 4.23, 2.9], scale: [0.56, 0.14, 0.18], rotation: [0, 2.75, 0] },
+  { position: [7.0, 4.23, 0.3], scale: [0.6, 0.14, 0.18], rotation: [0, 3.05, 0] },
+  { position: [6.6, 4.23, -2.4], scale: [0.58, 0.14, 0.18], rotation: [0, -2.8, 0] },
+  { position: [5.3, 4.23, -4.6], scale: [0.6, 0.14, 0.18], rotation: [0, -2.35, 0] },
+  { position: [3.2, 4.23, -6.2], scale: [0.56, 0.14, 0.18], rotation: [0, -2.0, 0] },
+  { position: [0.6, 4.23, -6.95], scale: [0.62, 0.14, 0.18], rotation: [0, -1.55, 0] },
+  { position: [-2.0, 4.23, -6.65], scale: [0.58, 0.14, 0.18], rotation: [0, -1.2, 0] },
+  { position: [-4.4, 4.23, -5.45], scale: [0.6, 0.14, 0.18], rotation: [0, -0.85, 0] },
+  { position: [-6.0, 4.23, -3.6], scale: [0.56, 0.14, 0.18], rotation: [0, -0.5, 0] },
+  { position: [-6.9, 4.23, -1.2], scale: [0.58, 0.14, 0.18], rotation: [0, -0.15, 0] },
+  // Lower railing/shelf-top snow
+  { position: [-8.0, 4.03, 1.8], scale: [0.5, 0.12, 0.16], rotation: [0, 0.2, 0] },
+  { position: [-7.2, 4.03, 4.4], scale: [0.52, 0.12, 0.16], rotation: [0, 0.62, 0] },
+  { position: [-5.2, 4.03, 6.6], scale: [0.5, 0.12, 0.16], rotation: [0, 1.0, 0] },
+  { position: [-2.2, 4.03, 8.1], scale: [0.54, 0.12, 0.16], rotation: [0, 1.35, 0] },
+  { position: [1.4, 4.03, 8.3], scale: [0.5, 0.12, 0.16], rotation: [0, 1.72, 0] },
+  { position: [4.6, 4.03, 7.0], scale: [0.52, 0.12, 0.16], rotation: [0, 2.1, 0] },
+  { position: [6.9, 4.03, 4.8], scale: [0.5, 0.12, 0.16], rotation: [0, 2.5, 0] },
+  { position: [8.1, 4.03, 1.9], scale: [0.52, 0.12, 0.16], rotation: [0, 2.9, 0] },
 ];
 
 function SnowPatch({ position, scale = [1, 1, 1], rotation = [-Math.PI / 2, 0, 0], opacity = 0.82 }) {
@@ -59,6 +102,141 @@ function SnowPatch({ position, scale = [1, 1, 1], rotation = [-Math.PI / 2, 0, 0
         depthWrite={false}
       />
     </mesh>
+  );
+}
+
+function SnowCap({ position, scale = [1, 1, 1], rotation = [0, 0, 0], opacity = 0.9 }) {
+  return (
+    <mesh position={position} rotation={rotation} scale={scale}>
+      <boxGeometry args={[1, 1, 1]} />
+      <meshStandardMaterial
+        color={CHRISTMAS_ACCENTS.snow}
+        roughness={0.92}
+        metalness={0.01}
+        transparent
+        opacity={opacity}
+        emissive="#eef7ff"
+        emissiveIntensity={0.1}
+      />
+    </mesh>
+  );
+}
+
+function Snowman({ position = [0, FLOOR_Y, 0], rotation = [0, 0, 0] }) {
+  return (
+    <group position={position} rotation={rotation}>
+      <RigidBody type="fixed" colliders={false}>
+        <CuboidCollider args={[0.42, 0.72, 0.42]} position={[0, 0.72, 0]} />
+      </RigidBody>
+
+      {/* Base */}
+      <mesh position={[0, 0.34, 0]} castShadow receiveShadow>
+        <sphereGeometry args={[0.42, 24, 24]} />
+        <meshStandardMaterial color="#f3f9ff" roughness={0.95} metalness={0.02} />
+      </mesh>
+      {/* Middle */}
+      <mesh position={[0, 0.9, 0]} castShadow receiveShadow>
+        <sphereGeometry args={[0.3, 24, 24]} />
+        <meshStandardMaterial color="#f5faff" roughness={0.93} metalness={0.02} />
+      </mesh>
+      {/* Head */}
+      <mesh position={[0, 1.36, 0]} castShadow receiveShadow>
+        <sphereGeometry args={[0.22, 24, 24]} />
+        <meshStandardMaterial color="#f7fbff" roughness={0.92} metalness={0.02} />
+      </mesh>
+
+      {/* Eyes */}
+      <mesh position={[-0.07, 1.41, 0.19]}>
+        <sphereGeometry args={[0.022, 12, 12]} />
+        <meshStandardMaterial color="#1a1f28" roughness={0.4} metalness={0.2} />
+      </mesh>
+      <mesh position={[0.07, 1.41, 0.19]}>
+        <sphereGeometry args={[0.022, 12, 12]} />
+        <meshStandardMaterial color="#1a1f28" roughness={0.4} metalness={0.2} />
+      </mesh>
+
+      {/* Nose */}
+      <mesh position={[0, 1.35, 0.25]} rotation={[Math.PI / 2, 0, 0]}>
+        <coneGeometry args={[0.03, 0.16, 14]} />
+        <meshStandardMaterial color="#ff8a3c" roughness={0.7} metalness={0.05} />
+      </mesh>
+
+      {/* Smile */}
+      {[-0.06, -0.03, 0, 0.03, 0.06].map((x, i) => (
+        <mesh key={`smile-${i}`} position={[x, 1.29 - Math.abs(x) * 0.18, 0.2]}>
+          <sphereGeometry args={[0.012, 10, 10]} />
+          <meshStandardMaterial color="#24303d" roughness={0.5} />
+        </mesh>
+      ))}
+
+      {/* Buttons */}
+      {[0.98, 0.86, 0.74].map((y, i) => (
+        <mesh key={`btn-${i}`} position={[0, y, 0.28 - i * 0.015]}>
+          <sphereGeometry args={[0.024, 10, 10]} />
+          <meshStandardMaterial color="#2a3444" roughness={0.45} metalness={0.15} />
+        </mesh>
+      ))}
+
+      {/* Scarf */}
+      <mesh position={[0, 1.18, 0]} rotation={[Math.PI / 2, 0, 0]}>
+        <torusGeometry args={[0.17, 0.055, 14, 28]} />
+        <meshStandardMaterial color={CHRISTMAS_ACCENTS.red} roughness={0.85} />
+      </mesh>
+      <mesh position={[0.1, 1.06, 0.1]} rotation={[0.15, 0.25, 0.18]}>
+        <boxGeometry args={[0.1, 0.26, 0.04]} />
+        <meshStandardMaterial color={CHRISTMAS_ACCENTS.red} roughness={0.85} />
+      </mesh>
+      <mesh position={[0.15, 0.98, 0.13]} rotation={[0.15, 0.25, 0.18]}>
+        <boxGeometry args={[0.1, 0.06, 0.045]} />
+        <meshStandardMaterial color="#f2c46d" roughness={0.7} />
+      </mesh>
+
+      {/* Hat */}
+      <mesh position={[0, 1.56, 0]}>
+        <cylinderGeometry args={[0.16, 0.16, 0.04, 20]} />
+        <meshStandardMaterial color="#1e2633" roughness={0.7} metalness={0.15} />
+      </mesh>
+      <mesh position={[0, 1.7, 0]}>
+        <cylinderGeometry args={[0.11, 0.13, 0.28, 20]} />
+        <meshStandardMaterial color="#1b2230" roughness={0.7} metalness={0.15} />
+      </mesh>
+      <mesh position={[0, 1.62, 0]}>
+        <cylinderGeometry args={[0.135, 0.135, 0.05, 20]} />
+        <meshStandardMaterial color={CHRISTMAS_ACCENTS.green} roughness={0.75} />
+      </mesh>
+
+      {/* Arms */}
+      <mesh position={[-0.38, 0.98, 0]} rotation={[0, 0, 0.75]}>
+        <cylinderGeometry args={[0.018, 0.024, 0.55, 10]} />
+        <meshStandardMaterial color="#6b4a2f" roughness={0.95} />
+      </mesh>
+      <mesh position={[0.38, 0.98, 0]} rotation={[0, 0, -0.75]}>
+        <cylinderGeometry args={[0.018, 0.024, 0.55, 10]} />
+        <meshStandardMaterial color="#6b4a2f" roughness={0.95} />
+      </mesh>
+      {/* Twig fingers */}
+      <mesh position={[-0.58, 1.13, 0.03]} rotation={[0.2, 0, 1.2]}>
+        <cylinderGeometry args={[0.008, 0.012, 0.12, 8]} />
+        <meshStandardMaterial color="#6b4a2f" roughness={0.95} />
+      </mesh>
+      <mesh position={[0.58, 1.13, 0.03]} rotation={[0.2, 0, -1.2]}>
+        <cylinderGeometry args={[0.008, 0.012, 0.12, 8]} />
+        <meshStandardMaterial color="#6b4a2f" roughness={0.95} />
+      </mesh>
+
+      {/* Snow base mound */}
+      <mesh position={[0, 0.02, 0]} rotation={[-Math.PI / 2, 0, 0]} scale={[0.72, 0.62, 1]}>
+        <circleGeometry args={[1, 28]} />
+        <meshStandardMaterial
+          color={CHRISTMAS_ACCENTS.snow}
+          transparent
+          opacity={0.55}
+          roughness={1}
+          metalness={0}
+          depthWrite={false}
+        />
+      </mesh>
+    </group>
   );
 }
 
@@ -99,6 +277,16 @@ export default function ChristmasDecor({ enabled = false }) {
         />
       ))}
 
+      {FLOOR_BLANKETS.map((patch, index) => (
+        <SnowPatch
+          key={`floor-blanket-${index}`}
+          position={patch.position}
+          rotation={[-Math.PI / 2, patch.rotation, 0]}
+          scale={patch.scale}
+          opacity={patch.opacity}
+        />
+      ))}
+
       {STAIR_PATCHES.map((position, index) => (
         <SnowPatch
           key={`stair-snow-${index}`}
@@ -106,6 +294,16 @@ export default function ChristmasDecor({ enabled = false }) {
           rotation={[-Math.PI / 2, -0.45 + index * 0.04, 0]}
           scale={[0.22, 0.11 + (index % 2) * 0.02, 1]}
           opacity={0.52}
+        />
+      ))}
+
+      {RAIL_SNOW.map((rail, index) => (
+        <SnowCap
+          key={`rail-snow-${index}`}
+          position={rail.position}
+          rotation={rail.rotation}
+          scale={rail.scale}
+          opacity={0.86}
         />
       ))}
 
@@ -120,6 +318,8 @@ export default function ChristmasDecor({ enabled = false }) {
           depthWrite={false}
         />
       </mesh>
+
+      <Snowman position={[-4.8, FLOOR_Y, -4.2]} rotation={[0, 0.85, 0]} />
 
       <mesh position={[0, 4.24, 0]}>
         <tubeGeometry args={[garland, 220, 0.035, 8, true]} />
