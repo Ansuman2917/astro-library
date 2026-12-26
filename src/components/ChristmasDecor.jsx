@@ -319,7 +319,7 @@ export default function ChristmasDecor({ enabled = false }) {
         />
       </mesh>
 
-      <Snowman position={[-4.8, FLOOR_Y, -4.2]} rotation={[0, 0.85, 0]} />
+      <Snowman position={[5.1, FLOOR_Y, 1.8]} rotation={[0, Math.PI / 2, 0]} />
 
       <mesh position={[0, 4.24, 0]}>
         <tubeGeometry args={[garland, 220, 0.035, 8, true]} />
