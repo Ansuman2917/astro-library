@@ -422,12 +422,13 @@ export default function ChristmasDecor({ enabled = false }) {
 
       <Snowman position={[5.1, FLOOR_Y, 1.8]} rotation={[0, Math.PI / 2, 0]} />
 
-      <ChristmasTree position={[4.9, FLOOR_Y, -2.5]} rotation={[0, 0.35, 0]} scale={0.95} />
-      <Gift position={[4.25, FLOOR_Y, -1.95]} size={[0.32, 0.24, 0.28]} color="#d94a4a" ribbon="#f2d27a" rotation={[0, 0.4, 0]} />
-      <Gift position={[5.35, FLOOR_Y, -1.9]} size={[0.26, 0.2, 0.26]} color="#3f8f5b" ribbon="#f4f4f4" rotation={[0, -0.3, 0]} />
-      <Gift position={[4.8, FLOOR_Y, -1.6]} size={[0.22, 0.16, 0.22]} color="#4f7fd8" ribbon="#ffd36a" rotation={[0, 0.15, 0]} />
-      <Gift position={[5.55, FLOOR_Y, -2.65]} size={[0.3, 0.18, 0.24]} color="#c96aa8" ribbon="#f2e8cf" rotation={[0, -0.8, 0]} />
-      <Gift position={[4.1, FLOOR_Y, -2.75]} size={[0.24, 0.14, 0.2]} color="#2f9e8f" ribbon="#ffd0d0" rotation={[0, 0.7, 0]} />
+      {/* Between central moving hologram/globe (center) and the 3 entrance focus tables (radius ~5.85) */}
+      <ChristmasTree position={[3.4, FLOOR_Y, -0.5]} rotation={[0, 0.6, 0]} scale={0.95} />
+      <Gift position={[2.78, FLOOR_Y, 0.02]} size={[0.32, 0.24, 0.28]} color="#d94a4a" ribbon="#f2d27a" rotation={[0, 0.4, 0]} />
+      <Gift position={[3.88, FLOOR_Y, 0.12]} size={[0.26, 0.2, 0.26]} color="#3f8f5b" ribbon="#f4f4f4" rotation={[0, -0.3, 0]} />
+      <Gift position={[3.35, FLOOR_Y, 0.38]} size={[0.22, 0.16, 0.22]} color="#4f7fd8" ribbon="#ffd36a" rotation={[0, 0.15, 0]} />
+      <Gift position={[4.05, FLOOR_Y, -0.72]} size={[0.3, 0.18, 0.24]} color="#c96aa8" ribbon="#f2e8cf" rotation={[0, -0.8, 0]} />
+      <Gift position={[2.7, FLOOR_Y, -0.82]} size={[0.24, 0.14, 0.2]} color="#2f9e8f" ribbon="#ffd0d0" rotation={[0, 0.7, 0]} />
 
       <mesh position={[0, 4.24, 0]}>
         <tubeGeometry args={[garland, 220, 0.035, 8, true]} />
