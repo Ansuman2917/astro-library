@@ -1,4 +1,4 @@
-﻿import { useMemo } from 'react';
+﻿import { useEffect, useMemo } from 'react';
 import * as THREE from 'three';
 import { CuboidCollider, RigidBody } from '@react-three/rapier';
 import { CHRISTMAS_ACCENTS } from '../utils/seasonal';
@@ -17,32 +17,53 @@ const SHELF_PATCHES = [
   [7.9, 4.98, 4.1],
 ];
 
-const FLOOR_PATCHES = [
-  [-2.5, 0.2, 5.9],
-  [-0.8, 0.2, 6.7],
-  [1.2, 0.2, 6.4],
-  [3.1, 0.2, 5.4],
-  [5.4, 0.2, 3.0],
-  [6.1, 0.2, -1.2],
-  [4.9, 0.2, -4.3],
-  [2.4, 0.2, -5.8],
-  [-0.6, 0.2, -6.2],
-  [-3.2, 0.2, -5.2],
-  [-5.2, 0.2, -3.2],
-  [-6.1, 0.2, 0.2],
-  [-5.4, 0.2, 3.1],
-];
+const SNOW_FLOOR_RADIUS = 9.16;
 
-const FLOOR_BLANKETS = [
-  { position: [5.8, FLOOR_Y + 0.012, 4.2], scale: [1.35, 0.9, 1], rotation: 0.2, opacity: 0.34 },
-  { position: [6.6, FLOOR_Y + 0.012, -2.4], scale: [1.2, 0.75, 1], rotation: 1.1, opacity: 0.32 },
-  { position: [3.4, FLOOR_Y + 0.012, -6.0], scale: [1.45, 0.85, 1], rotation: 2.1, opacity: 0.3 },
-  { position: [-1.8, FLOOR_Y + 0.012, -6.5], scale: [1.25, 0.8, 1], rotation: 2.8, opacity: 0.32 },
-  { position: [-5.8, FLOOR_Y + 0.012, -2.8], scale: [1.3, 0.85, 1], rotation: 0.6, opacity: 0.3 },
-  { position: [-6.2, FLOOR_Y + 0.012, 2.6], scale: [1.15, 0.8, 1], rotation: 1.8, opacity: 0.33 },
-  { position: [-3.2, FLOOR_Y + 0.012, 5.8], scale: [1.4, 0.9, 1], rotation: 0.9, opacity: 0.3 },
-  { position: [1.6, FLOOR_Y + 0.012, 6.8], scale: [1.1, 0.72, 1], rotation: 0.3, opacity: 0.28 },
-];
+function createSnowFloorGeometry() {
+  const rings = 28;
+  const segments = 96;
+  const positions = [0, 0, 0];
+  const indices = [];
+
+  const drift = (x, z) => {
+    const r = Math.hypot(x, z);
+    const fade = Math.max(0, 1 - (r / SNOW_FLOOR_RADIUS) ** 8);
+    return (
+      0.012 *
+      fade *
+      (Math.sin(x * 1.3 + z * 0.7) * 0.6 + Math.cos(x * 0.8 - z * 1.1) * 0.4)
+    );
+  };
+
+  for (let ring = 1; ring <= rings; ring += 1) {
+    const radius = (ring / rings) * SNOW_FLOOR_RADIUS;
+    for (let s = 0; s < segments; s += 1) {
+      const angle = (s / segments) * Math.PI * 2;
+      const x = Math.cos(angle) * radius;
+      const z = Math.sin(angle) * radius;
+      positions.push(x, drift(x, z), z);
+    }
+  }
+
+  for (let s = 0; s < segments; s += 1) {
+    indices.push(0, 1 + ((s + 1) % segments), 1 + s);
+  }
+  for (let ring = 1; ring < rings; ring += 1) {
+    const inner = 1 + (ring - 1) * segments;
+    const outer = 1 + ring * segments;
+    for (let s = 0; s < segments; s += 1) {
+      const next = (s + 1) % segments;
+      indices.push(inner + s, inner + next, outer + s);
+      indices.push(inner + next, outer + next, outer + s);
+    }
+  }
+
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  geometry.setIndex(indices);
+  geometry.computeVertexNormals();
+  return geometry;
+}
 
 const STAIR_PATCHES = [
   [-1.05, 0.45, 4.0],
@@ -117,6 +138,23 @@ function SnowCap({ position, scale = [1, 1, 1], rotation = [0, 0, 0], opacity = 
         opacity={opacity}
         emissive="#eef7ff"
         emissiveIntensity={0.1}
+      />
+    </mesh>
+  );
+}
+
+function SnowFloor() {
+  const geometry = useMemo(() => createSnowFloorGeometry(), []);
+  useEffect(() => () => geometry.dispose(), [geometry]);
+
+  return (
+    <mesh geometry={geometry} position={[0, FLOOR_Y + 0.026, 0]} receiveShadow>
+      <meshStandardMaterial
+        color="#ffffff"
+        roughness={0.94}
+        metalness={0.01}
+        emissive="#e4f2ff"
+        emissiveIntensity={0.2}
       />
     </mesh>
   );
@@ -368,25 +406,7 @@ export default function ChristmasDecor({ enabled = false }) {
         />
       ))}
 
-      {FLOOR_PATCHES.map((position, index) => (
-        <SnowPatch
-          key={`floor-snow-${index}`}
-          position={position}
-          rotation={[-Math.PI / 2, index * 0.41, 0]}
-          scale={[0.42 + (index % 4) * 0.12, 0.2 + (index % 3) * 0.05, 1]}
-          opacity={0.36 + (index % 3) * 0.06}
-        />
-      ))}
-
-      {FLOOR_BLANKETS.map((patch, index) => (
-        <SnowPatch
-          key={`floor-blanket-${index}`}
-          position={patch.position}
-          rotation={[-Math.PI / 2, patch.rotation, 0]}
-          scale={patch.scale}
-          opacity={patch.opacity}
-        />
-      ))}
+      <SnowFloor />
 
       {STAIR_PATCHES.map((position, index) => (
         <SnowPatch
@@ -407,18 +427,6 @@ export default function ChristmasDecor({ enabled = false }) {
           opacity={0.86}
         />
       ))}
-
-      <mesh position={[7.45, 0.2, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-        <ringGeometry args={[0.7, 1.45, 48, 1, Math.PI * 0.65, Math.PI * 0.7]} />
-        <meshStandardMaterial
-          color={CHRISTMAS_ACCENTS.snow}
-          transparent
-          opacity={0.45}
-          roughness={1}
-          metalness={0}
-          depthWrite={false}
-        />
-      </mesh>
 
       <Snowman position={[5.1, FLOOR_Y, 1.8]} rotation={[0, Math.PI / 2, 0]} />
 
