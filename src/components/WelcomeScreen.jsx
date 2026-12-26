@@ -65,6 +65,13 @@ export default function WelcomeScreen() {
 
       <div className="welcome__grid" aria-hidden="true" />
       {christmas && <div className="welcome__snow" aria-hidden="true" />}
+      {christmas && (
+        <div className="welcome__lights" aria-hidden="true">
+          {Array.from({ length: 22 }, (_, i) => (
+            <span key={i} className={`welcome__light welcome__light--${i % 4}`} style={{ '--i': i }} />
+          ))}
+        </div>
+      )}
 
       <header className="welcome__topbar">
         <div className="welcome__brand">
@@ -73,7 +80,7 @@ export default function WelcomeScreen() {
         </div>
         <div className="welcome__status">
           <i />
-          {christmas ? 'WINTER EDITION · SEASONAL MODE' : 'APPLIED AI · GENERATIVE AI'}
+          {christmas ? 'MERRY CHRISTMAS · WINTER EDITION' : 'APPLIED AI · GENERATIVE AI'}
         </div>
       </header>
 
@@ -81,8 +88,16 @@ export default function WelcomeScreen() {
         <section className="welcome__content">
           <p className="eyebrow">
             <span />
-            {christmas ? 'A festive interactive 3D portfolio' : 'An interactive 3D portfolio'}
+            {christmas ? 'A festive 3D portfolio experience' : 'An interactive 3D portfolio'}
           </p>
+
+          {christmas && (
+            <p className="welcome__christmas-badge">
+              <span className="welcome__christmas-badge-icon" aria-hidden="true">✶</span>
+              MERRY CHRISTMAS
+              <span className="welcome__christmas-badge-icon" aria-hidden="true">✶</span>
+            </p>
+          )}
 
           <h1 className="welcome__title">
             <span>ARSHIA</span>
@@ -91,14 +106,14 @@ export default function WelcomeScreen() {
 
           <p className="welcome__intro">
             {christmas
-              ? 'Explore a winter-lit first-person portfolio of applied AI and machine learning work. Snow has just started to settle inside the library as you inspect projects, experience and contact details.'
+              ? 'Step into a cozy, snow-dusted 3D portfolio this Christmas. Explore applied AI and machine learning projects, wander the winter-lit library, and discover experience, skills, and contact details.'
               : 'Explore a first-person portfolio of applied AI and machine learning work. Inspect LLM-powered search, recommendation systems and computer vision projects, then climb to the experience gallery for credentials, toolkit and contact details.'}
           </p>
 
           {christmas && (
             <p className="welcome__seasonal-note" aria-label="Seasonal message">
               <span className="welcome__seasonal-dot" aria-hidden="true" />
-              Christmas mode is active from 25 Dec to 1 Jan.
+              Christmas mode is live from 25 Dec to 1 Jan.
             </p>
           )}
 
@@ -113,7 +128,7 @@ export default function WelcomeScreen() {
 
           <div className="welcome__actions">
             <button type="button" className="button-primary" onClick={handleEnter} autoFocus>
-              <span>ENTER PORTFOLIO</span>
+              <span>{christmas ? 'ENTER THE WINTER PORTFOLIO' : 'ENTER PORTFOLIO'}</span>
               <svg viewBox="0 0 24 24" aria-hidden="true">
                 <path d="M4 12h15M13 6l6 6-6 6" />
               </svg>
@@ -128,6 +143,7 @@ export default function WelcomeScreen() {
 
         <aside className="welcome__profile" aria-label="Portrait of Arshia Swain">
           <span className="welcome__profile-glow" aria-hidden="true" />
+          {christmas && <span className="welcome__profile-ribbon" aria-hidden="true">HOLIDAY EDITION</span>}
           <div className="welcome__portrait">
             <div className="welcome__portrait-frame">
               <img src={PORTRAIT_URL} alt="Arshia Swain" />
@@ -139,7 +155,7 @@ export default function WelcomeScreen() {
 
       <footer className="welcome__footer">
         <span>ARSHIA SWAIN · AI/ML PORTFOLIO</span>
-        <span>{christmas ? 'WINTER EDITION / NO. 01' : 'INTERACTIVE RESUME / NO. 01'}</span>
+        <span>{christmas ? 'MERRY CHRISTMAS / 2026' : 'INTERACTIVE RESUME / NO. 01'}</span>
       </footer>
 
       {leaving && <div className="welcome__flash" aria-hidden="true" />}

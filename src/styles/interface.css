@@ -2320,18 +2320,118 @@
   }
 }
 
+/* ============================================================
+   CHRISTMAS LANDING PAGE (seasonal, 25 Dec - 1 Jan only)
+   ============================================================ */
+
+.welcome--christmas {
+  background:
+    radial-gradient(ellipse at 78% 38%, rgba(56, 158, 94, 0.28), transparent 46%),
+    radial-gradient(ellipse at 16% 88%, rgba(196, 54, 62, 0.18), transparent 52%),
+    radial-gradient(ellipse at 52% 110%, rgba(244, 201, 107, 0.14), transparent 48%),
+    linear-gradient(180deg, #082417 0%, #04170f 62%, #020c08 100%);
+}
+
+.welcome--christmas::before {
+  background: linear-gradient(90deg, transparent, rgba(244, 201, 107, 0.75), rgba(224, 79, 87, 0.5), transparent);
+  opacity: 0.85;
+}
+
+.welcome--christmas::after {
+  background:
+    radial-gradient(circle at 50% 118%, rgba(244, 201, 107, 0.16), transparent 46%),
+    radial-gradient(ellipse at 50% 50%, transparent 34%, rgba(2, 12, 8, 0.74) 100%);
+}
+
+.welcome--christmas .welcome__grid {
+  background-image:
+    linear-gradient(rgba(122, 214, 148, 0.08) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(122, 214, 148, 0.08) 1px, transparent 1px);
+  mask-image: radial-gradient(ellipse at 68% 44%, black 10%, transparent 68%);
+  -webkit-mask-image: radial-gradient(ellipse at 68% 44%, black 10%, transparent 68%);
+  opacity: 0.65;
+}
+
+.welcome--christmas .welcome__stars span {
+  background: #fff2ce;
+  box-shadow: 0 0 8px rgba(244, 201, 107, 0.85);
+}
+
 .welcome__snow {
   position: absolute;
   inset: 0;
   pointer-events: none;
   background-image:
-    radial-gradient(2px 2px at 20px 30px, rgba(255,255,255,0.75) 40%, transparent 41%),
-    radial-gradient(2px 2px at 80px 120px, rgba(255,255,255,0.6) 40%, transparent 41%),
-    radial-gradient(1.5px 1.5px at 150px 70px, rgba(255,255,255,0.7) 40%, transparent 41%),
+    radial-gradient(2px 2px at 20px 30px, rgba(255,255,255,0.8) 40%, transparent 41%),
+    radial-gradient(2px 2px at 80px 120px, rgba(255,255,255,0.65) 40%, transparent 41%),
+    radial-gradient(1.5px 1.5px at 150px 70px, rgba(255,255,255,0.75) 40%, transparent 41%),
     radial-gradient(2px 2px at 220px 160px, rgba(255,255,255,0.55) 40%, transparent 41%);
   background-size: 260px 260px;
-  opacity: 0.45;
+  opacity: 0.55;
   animation: welcomeSnowFall 18s linear infinite;
+}
+
+.welcome__lights {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 150px;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.welcome__lights::before {
+  content: '';
+  position: absolute;
+  left: 2%;
+  right: 2%;
+  top: 62px;
+  height: 48px;
+  border-top: 1px solid rgba(244, 201, 107, 0.3);
+  border-radius: 50% / 100%;
+  filter: drop-shadow(0 0 6px rgba(244, 201, 107, 0.18));
+}
+
+.welcome__light {
+  position: absolute;
+  left: calc(1.5% + var(--i) * 4.45%);
+  top: calc(64px + var(--drop, 0px));
+  width: 7px;
+  height: 10px;
+  border-radius: 50% 50% 45% 45%;
+  background: var(--bulb, #f4c96b);
+  box-shadow: 0 0 12px 2px var(--glow, rgba(244, 201, 107, 0.7));
+  transform: translateX(-50%);
+  animation: welcomeBulb 2.4s ease-in-out infinite;
+  animation-delay: calc(var(--i) * -0.19s);
+}
+
+.welcome__light--0 { --bulb: #ff6b6b; --glow: rgba(255, 107, 107, 0.75); --drop: 4px; }
+.welcome__light--1 { --bulb: #ffe28a; --glow: rgba(255, 226, 138, 0.75); --drop: 15px; }
+.welcome__light--2 { --bulb: #7be89d; --glow: rgba(123, 232, 157, 0.75); --drop: 22px; }
+.welcome__light--3 { --bulb: #fff3d4; --glow: rgba(255, 243, 212, 0.75); --drop: 16px; }
+
+.welcome__christmas-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  margin: 1.35rem 0 0;
+  padding: 0.42rem 1.05rem;
+  font-family: var(--font-display);
+  font-size: 0.66rem;
+  font-weight: 600;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: #fff3d6;
+  background: linear-gradient(120deg, rgba(196, 54, 62, 0.9), rgba(145, 36, 48, 0.86));
+  border: 1px solid rgba(244, 201, 107, 0.6);
+  border-radius: 999px;
+  box-shadow: 0 0 26px rgba(224, 79, 87, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+
+.welcome__christmas-badge-icon {
+  color: #f4c96b;
+  font-size: 0.8rem;
+  line-height: 1;
 }
 
 .welcome__seasonal-note {
@@ -2354,19 +2454,142 @@
   box-shadow: 0 0 12px rgba(240, 107, 107, 0.9);
 }
 
-.welcome--christmas .welcome__title-accent {
-  background-image: linear-gradient(100deg, #8ef0b0 0%, #f3fbff 35%, #ff9a9a 68%, #f2c46d 100%);
-  filter: drop-shadow(0 0 26px rgba(239, 110, 110, 0.18));
+.welcome--christmas .eyebrow {
+  color: #bfe6c6;
 }
 
-.welcome--christmas .welcome__status i {
-  background: #8ef0b0;
-  box-shadow: 0 0 10px rgba(142, 240, 176, 0.85);
+.welcome--christmas .eyebrow > span {
+  background: linear-gradient(90deg, #f4c96b, rgba(244, 201, 107, 0));
+  box-shadow: 0 0 8px rgba(244, 201, 107, 0.7);
+}
+
+.welcome--christmas .welcome__status {
+  color: #e9d8a8;
+}
+
+.welcome--christmas .welcome__brand {
+  color: #dcefdc;
+}
+
+.welcome--christmas .welcome__brand-mark {
+  border-color: rgba(244, 201, 107, 0.6);
+  box-shadow: 0 0 16px rgba(244, 201, 107, 0.28);
+}
+
+.welcome--christmas .welcome__brand-mark::before {
+  border-color: rgba(123, 232, 157, 0.55);
 }
 
 .welcome--christmas .welcome__brand-mark::after {
-  background: #ff8d8d;
-  box-shadow: 0 0 10px rgba(255, 141, 141, 0.8);
+  border-color: rgba(255, 107, 107, 0.6);
+  box-shadow: 0 0 10px rgba(255, 107, 107, 0.8);
+}
+
+.welcome--christmas .welcome__status i {
+  background: #e04f57;
+  box-shadow: 0 0 10px rgba(224, 79, 87, 0.9);
+}
+
+.welcome--christmas .welcome__title {
+  color: #fff9ec;
+  text-shadow: 0 0 60px rgba(123, 232, 157, 0.22), 0 4px 30px rgba(0, 0, 0, 0.4);
+}
+
+.welcome--christmas .welcome__title-accent {
+  background-image: linear-gradient(96deg, #fff4d4 0%, #f4c96b 28%, #ff7a7a 62%, #8ef0b0 100%);
+  filter: drop-shadow(0 0 28px rgba(244, 201, 107, 0.28));
+}
+
+.welcome--christmas .welcome__intro {
+  color: #cde6d2;
+}
+
+.welcome--christmas .welcome__controls {
+  border-top-color: rgba(244, 201, 107, 0.22);
+  border-bottom-color: rgba(244, 201, 107, 0.22);
+}
+
+.welcome--christmas .welcome__control span {
+  color: #a9cfb2;
+}
+
+.welcome--christmas .welcome__control kbd {
+  color: #fff4d4;
+  background: rgba(10, 38, 24, 0.88);
+  border-color: rgba(244, 201, 107, 0.3);
+}
+
+.welcome--christmas .welcome__note {
+  color: #a4c9ae;
+}
+
+.welcome--christmas .welcome__footer {
+  border-top-color: rgba(244, 201, 107, 0.22);
+  color: #c9dfc9;
+}
+
+.welcome--christmas .button-primary {
+  color: #fff9ec;
+  background: linear-gradient(105deg, #a92f3c 0%, #c63d47 48%, #8f2633 100%);
+  border-color: rgba(244, 201, 107, 0.78);
+  box-shadow:
+    0 0 0 1px rgba(6, 26, 16, 0.7),
+    0 18px 44px rgba(0, 0, 0, 0.45),
+    0 0 26px rgba(224, 79, 87, 0.25),
+    inset 0 1px 0 rgba(255, 255, 255, 0.15);
+}
+
+.welcome--christmas .button-primary::before {
+  background: linear-gradient(100deg, transparent 10%, rgba(255, 238, 190, 0.3), transparent 62%);
+}
+
+.welcome--christmas .button-primary:hover {
+  border-color: #ffe4a1;
+  box-shadow:
+    0 0 0 1px rgba(6, 26, 16, 0.7),
+    0 22px 56px rgba(196, 54, 62, 0.32),
+    0 0 34px rgba(244, 201, 107, 0.24),
+    inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+
+.welcome--christmas .welcome__profile-glow {
+  background:
+    radial-gradient(circle at 42% 44%, rgba(224, 79, 87, 0.32), transparent 58%),
+    radial-gradient(circle at 68% 62%, rgba(123, 232, 157, 0.34), transparent 62%),
+    radial-gradient(circle at 50% 50%, rgba(244, 201, 107, 0.16), transparent 72%);
+  filter: blur(22px);
+}
+
+.welcome--christmas .welcome__portrait::before,
+.welcome--christmas .welcome__portrait::after {
+  border-color: rgba(244, 201, 107, 0.5);
+  box-shadow: 0 0 14px rgba(244, 201, 107, 0.2);
+}
+
+.welcome--christmas .welcome__portrait-frame {
+  border-color: rgba(244, 201, 107, 0.55);
+  box-shadow: 0 0 36px rgba(123, 232, 157, 0.18), inset 0 0 30px rgba(0, 0, 0, 0.4);
+}
+
+.welcome--christmas .welcome__portrait-scan {
+  background: linear-gradient(180deg, transparent, rgba(123, 232, 157, 0.1), transparent);
+}
+
+.welcome__profile-ribbon {
+  position: absolute;
+  top: -10px;
+  right: -10px;
+  z-index: 4;
+  padding: 0.35rem 0.75rem;
+  font-family: var(--font-display);
+  font-size: 0.56rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  color: #fff6e0;
+  background: linear-gradient(120deg, #c63d47, #9b2935);
+  border: 1px solid rgba(244, 201, 107, 0.75);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45), 0 0 18px rgba(224, 79, 87, 0.35);
+  transform: rotate(6deg);
 }
 
 @keyframes welcomeSnowFall {
@@ -2375,5 +2598,17 @@
   }
   to {
     background-position: 40px 260px, -30px 220px, 20px 180px, -20px 300px;
+  }
+}
+
+@keyframes welcomeBulb {
+  0%, 100% { opacity: 0.55; transform: translateX(-50%) scale(0.9); }
+  50% { opacity: 1; transform: translateX(-50%) scale(1.12); }
+}
+
+@media (max-width: 640px), (max-height: 640px) {
+  .welcome__lights,
+  .welcome__profile-ribbon {
+    display: none;
   }
 }
