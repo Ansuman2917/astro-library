@@ -113,7 +113,7 @@ export default function WelcomeScreen() {
           {christmas && (
             <p className="welcome__seasonal-note" aria-label="Seasonal message">
               <span className="welcome__seasonal-dot" aria-hidden="true" />
-              Christmas mode is live from 25 Dec to 1 Jan.
+              Christmas mode is live from 25 Dec to 4 Jan.
             </p>
           )}
 

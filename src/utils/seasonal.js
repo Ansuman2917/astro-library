@@ -4,7 +4,7 @@
   const day = date.getDate();
 
   const inChristmasWindow =
-    (year === 2026 && month === 11 && day >= 25) || (year === 2027 && month === 0 && day === 1);
+    (year === 2026 && month === 11 && day >= 25) || (year === 2027 && month === 0 && day <= 4);
 
   return inChristmasWindow;
 }
